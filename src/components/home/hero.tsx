@@ -1,4 +1,5 @@
 import useMobile from "@/hooks/useMobile";
+import { submitForm } from "@/lib/formspree";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 const HeroSection = () => {
@@ -16,23 +17,12 @@ const HeroSection = () => {
     e.preventDefault();
     setStatus("loading");
 
-    const FORMSPREE_FORM_ID = "mbdlnkpy";
-
     try {
-      const response = await fetch(
-        `https://formspree.io/f/${FORMSPREE_FORM_ID}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            contact: inputValue,
-            type: "demo_request",
-          }),
-        }
-      );
+      const response = await submitForm({
+        type: "demo_request",
+        _subject: "New demo request",
+        contact: inputValue,
+      });
 
       if (response.ok) {
         setStatus("success");

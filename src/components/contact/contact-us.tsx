@@ -1,4 +1,5 @@
 import PageSeo from "@/components/shared/page-seo";
+import { submitForm } from "@/lib/formspree";
 import React, { useState, type FormEvent } from "react";
 import { Star } from "lucide-react";
 import { personImages } from "@/constants/person";
@@ -43,26 +44,16 @@ const ContactForm: React.FC = () => {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setStatus("loading");
-    const FORMSPREE_FORM_ID = "xgovgwry";
-
     try {
-      const response = await fetch(
-        `https://formspree.io/f/${FORMSPREE_FORM_ID}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            phone: formData.phone,
-            email: formData.email,
-            selectedOptions: formData.selectedOptions.join(", "),
-            message: formData.message,
-          }),
-        }
-      );
+      const response = await submitForm({
+        type: "contact_us",
+        _subject: "New contact form message",
+        name: formData.name,
+        phone: formData.phone,
+        email: formData.email,
+        selectedOptions: formData.selectedOptions.join(", "),
+        message: formData.message,
+      });
 
       if (response.ok) {
         setStatus("success");

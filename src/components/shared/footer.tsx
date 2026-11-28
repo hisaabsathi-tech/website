@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { submitForm } from "@/lib/formspree";
 
 interface FooterLinkProps {
   href: string;
@@ -24,14 +25,15 @@ const Footer: React.FC = () => {
     }
 
     try {
-      await fetch(
-        "https://script.google.com/macros/s/AKfycby22HAyQiefz21Se7Uz8LEKD5TlbLhfRaTmSvWjPlMLbxWCwE_HLHUMY_RxEjeMSMCJ_g/exec",
-        {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({ email }),
-        },
-      );
+      const response = await submitForm({
+        type: "newsletter",
+        _subject: "New newsletter subscription",
+        email,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Formspree responded with ${response.status}`);
+      }
 
       alert("Thanks for subscribing!");
       setEmail("");
